@@ -18,33 +18,33 @@ import type { AiRecommendation } from "@/api/types";
 import { decisionTone, prettifyKey, toList } from "@/lib/analysis";
 
 /* -------------------------------------------------------------
-   Markdown & Table Formatter Component (Zero External Dependencies)
+   Markdown & List/Table Formatter
    ------------------------------------------------------------- */
-function FormattedText({ content }: { content: string }) {
-  if (!content) return <p className="text-sm text-muted-foreground">Not provided.</p>;
+function formatBold(text: string) {
+  const parts = text.split(/(\*\*.*?\*\*)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return (
+        <strong key={i} className="font-semibold text-foreground">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return part;
+  });
+}
 
-  // Check if content contains markdown table syntax
+function FormattedText({ content }: { content: string }) {
+  if (!content) {
+    return <p className="text-sm text-muted-foreground">Not provided.</p>;
+  }
+
+  // Handle Markdown Tables
   if (content.includes("|") && content.includes("\n")) {
     const lines = content.split("\n").filter((l) => l.trim().length > 0);
     const tableLines = lines.filter((l) => l.trim().startsWith("|") && l.trim().endsWith("|"));
 
     if (tableLines.length >= 2) {
-      const nonTableBefore: string[] = [];
-      const nonTableAfter: string[] = [];
-      let reachedTable = false;
-      let leftTable = false;
-
-      for (const line of lines) {
-        if (line.trim().startsWith("|") && line.trim().endsWith("|")) {
-          reachedTable = true;
-        } else if (!reachedTable) {
-          nonTableBefore.push(line);
-        } else {
-          leftTable = true;
-          nonTableAfter.push(line);
-        }
-      }
-
       const headers = tableLines[0]
         .split("|")
         .slice(1, -1)
@@ -58,67 +58,75 @@ function FormattedText({ content }: { content: string }) {
       );
 
       return (
-        <div className="space-y-3">
-          {nonTableBefore.length > 0 && (
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              {formatBold(nonTableBefore.join(" "))}
-            </p>
-          )}
-
-          <div className="overflow-x-auto rounded-lg border border-border bg-background/50">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b bg-muted/50 font-semibold text-foreground">
-                <tr>
-                  {headers.map((h, i) => (
-                    <th key={i} className="p-2.5">
-                      {formatBold(h)}
-                    </th>
+        <div className="overflow-x-auto rounded-lg border border-border bg-background/50 my-2">
+          <table className="w-full text-left text-xs">
+            <thead className="border-b bg-muted/50 font-semibold text-foreground">
+              <tr>
+                {headers.map((h, i) => (
+                  <th key={i} className="p-2.5">
+                    {formatBold(h)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {dataRows.map((row, rIdx) => (
+                <tr key={rIdx} className="hover:bg-muted/20">
+                  {row.map((cell, cIdx) => (
+                    <td key={cIdx} className="p-2.5 text-muted-foreground">
+                      {formatBold(cell)}
+                    </td>
                   ))}
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {dataRows.map((row, rIdx) => (
-                  <tr key={rIdx} className="hover:bg-muted/20">
-                    {row.map((cell, cIdx) => (
-                      <td key={cIdx} className="p-2.5 text-muted-foreground">
-                        {formatBold(cell)}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {nonTableAfter.length > 0 && (
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              {formatBold(nonTableAfter.join(" "))}
-            </p>
-          )}
+              ))}
+            </tbody>
+          </table>
         </div>
       );
     }
   }
 
-  return (
-    <p className="text-sm leading-relaxed text-muted-foreground">
-      {formatBold(content)}
-    </p>
-  );
-}
+  // Break joined numbered points (" 1. ", " 2. ") into structured lines
+  const normalized = content
+    .replace(/\s+(\d+\.\s+\*\*)/g, "\n\n$1")
+    .replace(/\s+(\d+\.\s+)/g, "\n\n$1")
+    .replace(/(\*\*Key reasons:\*\*)/g, "$1\n\n");
 
-function formatBold(text: string) {
-  const parts = text.split(/(\*\*.*?\*\*)/g);
-  return parts.map((part, i) => {
-    if (part.startsWith("**") && part.endsWith("**")) {
-      return (
-        <strong key={i} className="font-semibold text-foreground">
-          {part.slice(2, -2)}
-        </strong>
-      );
-    }
-    return part;
-  });
+  const paragraphs = normalized.split("\n\n").filter((p) => p.trim().length > 0);
+
+  return (
+    <div className="space-y-3">
+      {paragraphs.map((para, pIdx) => {
+        const isListItem = /^\d+\.\s+/.test(para.trim());
+
+        if (isListItem) {
+          const match = para.match(/^(\d+\.)\s+(.*)/s);
+          const num = match ? match[1] : "";
+          const text = match ? match[2] : para;
+
+          return (
+            <div
+              key={pIdx}
+              className="flex items-start gap-3 rounded-lg border border-border/50 bg-muted/20 p-3 text-sm leading-relaxed"
+            >
+              <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                {num.replace(".", "")}
+              </span>
+              <div className="min-w-0 flex-1 text-muted-foreground">
+                {formatBold(text)}
+              </div>
+            </div>
+          );
+        }
+
+        return (
+          <p key={pIdx} className="text-sm leading-relaxed text-muted-foreground">
+            {formatBold(para)}
+          </p>
+        );
+      })}
+    </div>
+  );
 }
 
 function Block({
@@ -271,7 +279,7 @@ export function AIRecommendationCard({
           </div>
         </div>
 
-        {/* Executive Summary with Markdown & Table formatting */}
+        {/* Executive Summary */}
         <section className="rounded-xl border bg-background p-5">
           <div className="mb-3 flex items-center gap-2">
             <span className="flex size-7 items-center justify-center rounded-md bg-primary/10">
