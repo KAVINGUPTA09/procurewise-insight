@@ -14,9 +14,10 @@ export const Route = createFileRoute("/intelligence/$analysisId")({ component: I
 const defaults = { price: 35, delivery: 20, compliance: 25, warranty: 10, past_rating: 10 };
 
 /* -------------------------------------------------------------
-   Markdown, Table & List Formatter for Copilot Output
+   Zero-Dependency Custom Markdown & Table Parser
    ------------------------------------------------------------- */
 function formatBold(text: string) {
+  if (!text) return "";
   const parts = text.split(/(\*\*.*?\*\*)/g);
   return parts.map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**")) {
@@ -30,61 +31,66 @@ function formatBold(text: string) {
   });
 }
 
-function CopilotResponseFormatter({ content }: { content: string }) {
-  if (!content) return null;
+function CopilotResponseViewer({ text }: { text: string }) {
+  if (!text) return null;
 
-  // Handle Markdown Table structures (both \n and || separators)
-  if (content.includes("|")) {
-    const rawChunks = content.split(/(?:\|\|\s*|(?<=\|)\s*\n)/);
-    const textBeforeTable: string[] = [];
+  // Check if response contains table format (| col1 | col2 |)
+  if (text.includes("|")) {
+    const rawParts = text.split(/(?:\|\|\s*|(?<=\|)\s*\n)/);
+    const beforeTable: string[] = [];
     const tableRows: string[][] = [];
+    const afterTable: string[] = [];
+    let isParsingTable = false;
+    let finishedTable = false;
 
-    rawChunks.forEach((chunk) => {
-      const trimmed = chunk.trim();
+    rawParts.forEach((part) => {
+      const trimmed = part.trim();
       if (!trimmed) return;
 
-      if (trimmed.includes("|")) {
-        const cells = trimmed
-          .split("|")
-          .map((c) => c.trim())
-          .filter((c) => c.length > 0 && !c.match(/^[-:]+$/));
+      const cells = trimmed
+        .split("|")
+        .map((c) => c.trim())
+        .filter((c) => c.length > 0 && !c.match(/^[-:\s]+$/));
 
-        if (cells.length >= 2) {
-          tableRows.push(cells);
-        }
+      if (cells.length >= 2) {
+        isParsingTable = true;
+        tableRows.push(cells);
+      } else if (!isParsingTable) {
+        beforeTable.push(trimmed.replace(/^[:\s|]+|[:\s|]+$/g, ""));
       } else {
-        textBeforeTable.push(trimmed);
+        finishedTable = true;
+        afterTable.push(trimmed.replace(/^[:\s|]+|[:\s|]+$/g, ""));
       }
     });
 
     if (tableRows.length >= 2) {
       const headers = tableRows[0];
-      const dataRows = tableRows.slice(1);
+      const rows = tableRows.slice(1);
 
       return (
-        <div className="space-y-4">
-          {textBeforeTable.length > 0 && (
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              {formatBold(textBeforeTable.join(" "))}
+        <div className="space-y-4 text-xs sm:text-sm leading-relaxed">
+          {beforeTable.length > 0 && (
+            <p className="text-muted-foreground leading-relaxed">
+              {formatBold(beforeTable.join(" "))}
             </p>
           )}
 
-          <div className="overflow-x-auto rounded-lg border border-border bg-background/60 shadow-sm">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b bg-muted/60 font-semibold text-foreground">
+          <div className="overflow-x-auto rounded-xl border border-border/80 bg-background/60 shadow-sm">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead className="bg-muted/70 border-b border-border text-primary font-semibold">
                 <tr>
                   {headers.map((h, i) => (
-                    <th key={i} className="p-2.5 font-semibold text-primary">
+                    <th key={i} className="p-3 font-semibold uppercase tracking-wider text-primary">
                       {formatBold(h)}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
-                {dataRows.map((row, rIdx) => (
+              <tbody className="divide-y divide-border/60">
+                {rows.map((row, rIdx) => (
                   <tr key={rIdx} className="hover:bg-muted/30 transition-colors">
                     {row.map((cell, cIdx) => (
-                      <td key={cIdx} className="p-2.5 leading-relaxed text-muted-foreground align-top">
+                      <td key={cIdx} className="p-3 text-muted-foreground align-top leading-relaxed">
                         {formatBold(cell)}
                       </td>
                     ))}
@@ -93,46 +99,51 @@ function CopilotResponseFormatter({ content }: { content: string }) {
               </tbody>
             </table>
           </div>
+
+          {afterTable.length > 0 && (
+            <p className="text-muted-foreground leading-relaxed">
+              {formatBold(afterTable.join(" "))}
+            </p>
+          )}
         </div>
       );
     }
   }
 
-  // Handle numbered lists or normal text
-  const normalized = content
+  // Fallback for regular text or numbered lists
+  const normalized = text
     .replace(/\s+(\d+\.\s+\*\*)/g, "\n\n$1")
-    .replace(/\s+(\d+\.\s+)/g, "\n\n$1")
-    .replace(/(\*\*Key reasons:\*\*)/g, "$1\n\n");
+    .replace(/\s+(\d+\.\s+)/g, "\n\n$1");
 
   const paragraphs = normalized.split("\n\n").filter((p) => p.trim().length > 0);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 text-xs sm:text-sm leading-relaxed">
       {paragraphs.map((para, pIdx) => {
         const isListItem = /^\d+\.\s+/.test(para.trim());
 
         if (isListItem) {
           const match = para.match(/^(\d+\.)\s+(.*)/s);
           const num = match ? match[1] : "";
-          const text = match ? match[2] : para;
+          const content = match ? match[2] : para;
 
           return (
             <div
               key={pIdx}
-              className="flex items-start gap-2.5 rounded-lg border border-border/60 bg-background/50 p-2.5 text-xs sm:text-sm leading-relaxed"
+              className="flex items-start gap-3 rounded-lg border border-border/60 bg-background/50 p-3"
             >
               <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
                 {num.replace(".", "")}
               </span>
               <div className="min-w-0 flex-1 text-muted-foreground">
-                {formatBold(text)}
+                {formatBold(content)}
               </div>
             </div>
           );
         }
 
         return (
-          <p key={pIdx} className="text-xs sm:text-sm leading-relaxed text-muted-foreground">
+          <p key={pIdx} className="text-muted-foreground">
             {formatBold(para)}
           </p>
         );
@@ -158,7 +169,7 @@ function IntelligencePage() {
       description="What-if simulation, explainable scoring, risk signals and AI copilot"
     >
       <div className="grid gap-6 xl:grid-cols-2">
-        {/* What-If Simulator */}
+        {/* What-if scoring simulator */}
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -211,14 +222,14 @@ function IntelligencePage() {
             </Button>
 
             {copilot.data?.answer && (
-              <div className="rounded-xl border border-border/80 bg-muted/20 p-4 max-h-[360px] overflow-y-auto">
-                <CopilotResponseFormatter content={copilot.data.answer} />
+              <div className="rounded-xl border border-border/70 bg-background/50 p-4 max-h-[380px] overflow-y-auto">
+                <CopilotResponseViewer text={copilot.data.answer} />
               </div>
             )}
           </CardContent>
         </Card>
 
-        {/* Risk & Fraud Signals */}
+        {/* Risk & fraud signals */}
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -264,7 +275,7 @@ function IntelligencePage() {
           </CardContent>
         </Card>
 
-        {/* Visible Agent Pipeline */}
+        {/* Visible agent pipeline */}
         <Card className="xl:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -284,7 +295,7 @@ function IntelligencePage() {
           </CardContent>
         </Card>
 
-        {/* Explainable AI Score Drivers */}
+        {/* Explainable AI score drivers */}
         <Card className="xl:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
