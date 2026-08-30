@@ -1,3 +1,4 @@
+import React from "react";
 import {
   Sparkles,
   ShieldAlert,
@@ -15,6 +16,110 @@ import {
 } from "@/components/ui/card";
 import type { AiRecommendation } from "@/api/types";
 import { decisionTone, prettifyKey, toList } from "@/lib/analysis";
+
+/* -------------------------------------------------------------
+   Markdown & Table Formatter Component (Zero External Dependencies)
+   ------------------------------------------------------------- */
+function FormattedText({ content }: { content: string }) {
+  if (!content) return <p className="text-sm text-muted-foreground">Not provided.</p>;
+
+  // Check if content contains markdown table syntax
+  if (content.includes("|") && content.includes("\n")) {
+    const lines = content.split("\n").filter((l) => l.trim().length > 0);
+    const tableLines = lines.filter((l) => l.trim().startsWith("|") && l.trim().endsWith("|"));
+
+    if (tableLines.length >= 2) {
+      const nonTableBefore: string[] = [];
+      const nonTableAfter: string[] = [];
+      let reachedTable = false;
+      let leftTable = false;
+
+      for (const line of lines) {
+        if (line.trim().startsWith("|") && line.trim().endsWith("|")) {
+          reachedTable = true;
+        } else if (!reachedTable) {
+          nonTableBefore.push(line);
+        } else {
+          leftTable = true;
+          nonTableAfter.push(line);
+        }
+      }
+
+      const headers = tableLines[0]
+        .split("|")
+        .slice(1, -1)
+        .map((h) => h.trim());
+
+      const dataRows = tableLines.slice(2).map((row) =>
+        row
+          .split("|")
+          .slice(1, -1)
+          .map((c) => c.trim())
+      );
+
+      return (
+        <div className="space-y-3">
+          {nonTableBefore.length > 0 && (
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              {formatBold(nonTableBefore.join(" "))}
+            </p>
+          )}
+
+          <div className="overflow-x-auto rounded-lg border border-border bg-background/50">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b bg-muted/50 font-semibold text-foreground">
+                <tr>
+                  {headers.map((h, i) => (
+                    <th key={i} className="p-2.5">
+                      {formatBold(h)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {dataRows.map((row, rIdx) => (
+                  <tr key={rIdx} className="hover:bg-muted/20">
+                    {row.map((cell, cIdx) => (
+                      <td key={cIdx} className="p-2.5 text-muted-foreground">
+                        {formatBold(cell)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {nonTableAfter.length > 0 && (
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              {formatBold(nonTableAfter.join(" "))}
+            </p>
+          )}
+        </div>
+      );
+    }
+  }
+
+  return (
+    <p className="text-sm leading-relaxed text-muted-foreground">
+      {formatBold(content)}
+    </p>
+  );
+}
+
+function formatBold(text: string) {
+  const parts = text.split(/(\*\*.*?\*\*)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return (
+        <strong key={i} className="font-semibold text-foreground">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return part;
+  });
+}
 
 function Block({
   title,
@@ -56,7 +161,7 @@ function BulletList({ items }: { items: string[] }) {
           className="flex items-start gap-3 text-sm leading-relaxed text-muted-foreground"
         >
           <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary/70" />
-          <span className="min-w-0">{entry}</span>
+          <span className="min-w-0">{formatBold(entry)}</span>
         </li>
       ))}
     </ul>
@@ -166,7 +271,7 @@ export function AIRecommendationCard({
           </div>
         </div>
 
-        {/* Executive Summary */}
+        {/* Executive Summary with Markdown & Table formatting */}
         <section className="rounded-xl border bg-background p-5">
           <div className="mb-3 flex items-center gap-2">
             <span className="flex size-7 items-center justify-center rounded-md bg-primary/10">
@@ -178,9 +283,7 @@ export function AIRecommendationCard({
             </h3>
           </div>
 
-          <p className="text-sm leading-7 text-muted-foreground">
-            {recommendation.executive_summary ?? "Not provided."}
-          </p>
+          <FormattedText content={recommendation.executive_summary ?? ""} />
         </section>
 
         {/* Why Selected */}
