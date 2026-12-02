@@ -60,7 +60,7 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarHeader className="border-b border-sidebar-border px-4 py-4">
         <div className="flex items-center gap-3">
-          <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1 shadow-[0_0_28px_rgba(168,85,247,0.25)]">
+          <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1 shadow-[0_0_28px_rgba(232,138,56,0.25)]">
             <img src="/procuremind-logo.png" alt="ProcureMind AI Logo" className="h-full w-full object-contain" />
           </div>
           <div className="min-w-0 group-data-[collapsible=icon]:hidden">
