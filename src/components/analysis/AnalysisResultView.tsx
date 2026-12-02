@@ -654,7 +654,7 @@ export function AnalysisResultView({
         </div>
 
 
-        <div className="rounded-2xl border border-violet-200/60 bg-gradient-to-br from-violet-50/60 via-background to-background p-1 shadow-sm dark:border-violet-900/40 dark:from-violet-950/10">
+        <div className="rounded-2xl border border-violet-200/60 bg-gradient-to-br from-orange-500/10 via-background to-background p-1 shadow-sm dark:border-violet-900/40 dark:from-violet-950/10">
 
           <AIRecommendationCard
             recommendation={

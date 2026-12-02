@@ -216,7 +216,7 @@ function BuilderPage() {
 
             <div className="pointer-events-none absolute -left-28 -top-28 size-80 rounded-full bg-primary/20 blur-3xl" />
 
-            <div className="pointer-events-none absolute -bottom-36 right-0 size-96 rounded-full bg-violet-600/10 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-36 right-0 size-96 rounded-full bg-[#960016]/10 blur-3xl" />
 
 
             <CardContent className="relative grid gap-8 p-6 md:p-8 lg:grid-cols-[1.4fr_0.8fr]">
@@ -228,7 +228,7 @@ function BuilderPage() {
 
                 <div className="flex items-center gap-4">
 
-                  <div className="flex size-16 items-center justify-center rounded-2xl border border-primary/30 bg-primary/15 text-primary shadow-[0_0_28px_rgba(168,85,247,0.25)]">
+                  <div className="flex size-16 items-center justify-center rounded-2xl border border-primary/30 bg-primary/15 text-primary shadow-[0_0_28px_rgba(232,138,56,0.25)]">
 
                     <UserRound className="size-8" />
 
@@ -517,7 +517,7 @@ function BuilderPage() {
                         className="flex items-center gap-3 rounded-lg border border-border/60 bg-background/25 px-3 py-2.5"
                       >
 
-                        <div className="size-2 rounded-full bg-primary shadow-[0_0_10px_rgba(168,85,247,0.8)]" />
+                        <div className="size-2 rounded-full bg-primary shadow-[0_0_10px_rgba(232,138,56,0.8)]" />
 
                         <span className="text-sm">
                           {capability}
@@ -567,7 +567,7 @@ function BuilderPage() {
 
                     <div
                       key={tech}
-                      className="group flex items-center gap-2 rounded-xl border border-primary/15 bg-primary/[0.06] px-4 py-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/10 hover:shadow-[0_0_18px_rgba(168,85,247,0.12)]"
+                      className="group flex items-center gap-2 rounded-xl border border-primary/15 bg-primary/[0.06] px-4 py-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/10 hover:shadow-[0_0_18px_rgba(232,138,56,0.12)]"
                     >
 
                       <Code2 className="size-4 text-primary" />

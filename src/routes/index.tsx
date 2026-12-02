@@ -148,7 +148,7 @@ function LandingPage() {
 
           <div className="flex items-center gap-3">
 
-            <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1 shadow-[0_0_28px_rgba(168,85,247,0.25)]">
+            <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1 shadow-[0_0_28px_rgba(232,138,56,0.25)]">
 
               <img
                 src="/procuremind-logo.png"
@@ -256,7 +256,7 @@ function LandingPage() {
 
           <div className="pointer-events-none absolute left-1/2 top-0 size-[750px] -translate-x-1/2 rounded-full bg-primary/[0.12] blur-[150px]" />
 
-          <div className="pointer-events-none absolute right-0 top-32 size-[450px] rounded-full bg-violet-600/[0.08] blur-[130px]" />
+          <div className="pointer-events-none absolute right-0 top-32 size-[450px] rounded-full bg-[#960016]/[0.08] blur-[130px]" />
 
 
           <div className="relative mx-auto grid max-w-7xl gap-14 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
@@ -279,7 +279,7 @@ function LandingPage() {
 
                 Smarter Procurement.
 
-                <span className="block bg-gradient-to-r from-primary via-violet-400 to-fuchsia-400 bg-clip-text text-transparent">
+                <span className="block bg-gradient-to-r from-primary via-orange-400 to-red-600 bg-clip-text text-transparent">
 
                   Faster Decisions.
 
@@ -843,7 +843,7 @@ function LandingPage() {
 
             <div className="relative">
 
-              <div className="mx-auto flex size-16 items-center justify-center overflow-hidden rounded-2xl bg-white p-1 shadow-[0_0_30px_rgba(168,85,247,0.20)]">
+              <div className="mx-auto flex size-16 items-center justify-center overflow-hidden rounded-2xl bg-white p-1 shadow-[0_0_30px_rgba(232,138,56,0.20)]">
 
                 <img
                   src="/procuremind-logo.png"

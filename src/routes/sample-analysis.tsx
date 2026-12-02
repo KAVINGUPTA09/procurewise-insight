@@ -180,7 +180,7 @@ function SampleAnalysisPage() {
 
           <div className="pointer-events-none absolute -left-28 -top-28 size-80 rounded-full bg-primary/20 blur-3xl" />
 
-          <div className="pointer-events-none absolute -bottom-32 right-0 size-96 rounded-full bg-violet-600/10 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-32 right-0 size-96 rounded-full bg-[#960016]/10 blur-3xl" />
 
 
           <CardContent className="relative grid gap-8 p-6 md:p-8 lg:grid-cols-[1fr_auto] lg:items-center">

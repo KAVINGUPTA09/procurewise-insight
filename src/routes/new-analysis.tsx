@@ -215,7 +215,7 @@ function WorkflowLoading() {
 
         <CardContent className="relative p-7 text-center sm:p-10">
 
-          <div className="mx-auto flex size-16 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 text-primary shadow-[0_0_35px_rgba(168,85,247,0.25)]">
+          <div className="mx-auto flex size-16 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 text-primary shadow-[0_0_35px_rgba(232,138,56,0.25)]">
 
             <Sparkles className="size-7 animate-pulse" />
 
@@ -260,7 +260,7 @@ function WorkflowLoading() {
                 key={stage.title}
                 className={`rounded-xl border p-4 transition-all duration-300 ${
                   active
-                    ? "border-primary/60 bg-primary/10 shadow-[0_0_22px_rgba(168,85,247,0.16)]"
+                    ? "border-primary/60 bg-primary/10 shadow-[0_0_22px_rgba(232,138,56,0.16)]"
                     : complete
                       ? "border-success/25 bg-success/[0.05]"
                       : "border-border/60 bg-card"

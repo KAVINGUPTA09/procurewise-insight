@@ -55,7 +55,7 @@ function NotFoundComponent() {
 
       <div className="pointer-events-none absolute left-1/2 top-1/3 size-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/15 blur-[130px]" />
 
-      <div className="pointer-events-none absolute bottom-0 right-0 size-[320px] rounded-full bg-violet-600/10 blur-[110px]" />
+      <div className="pointer-events-none absolute bottom-0 right-0 size-[320px] rounded-full bg-[#960016]/10 blur-[110px]" />
 
 
       <div className="relative w-full max-w-2xl">
@@ -66,7 +66,7 @@ function NotFoundComponent() {
 
           {/* Logo */}
 
-          <div className="mx-auto flex size-20 items-center justify-center overflow-hidden rounded-2xl bg-white p-1.5 shadow-[0_0_35px_rgba(168,85,247,0.25)]">
+          <div className="mx-auto flex size-20 items-center justify-center overflow-hidden rounded-2xl bg-white p-1.5 shadow-[0_0_35px_rgba(232,138,56,0.25)]">
 
             <img
               src="/procuremind-logo.png"
@@ -90,7 +90,7 @@ function NotFoundComponent() {
             </div>
 
 
-            <h1 className="mt-5 bg-gradient-to-r from-primary via-violet-400 to-fuchsia-400 bg-clip-text text-7xl font-black tracking-tight text-transparent sm:text-8xl">
+            <h1 className="mt-5 bg-gradient-to-r from-primary via-orange-400 to-red-600 bg-clip-text text-7xl font-black tracking-tight text-transparent sm:text-8xl">
 
               404
 
@@ -209,7 +209,7 @@ function ErrorComponent({
 
           {/* Logo */}
 
-          <div className="mx-auto flex size-16 items-center justify-center overflow-hidden rounded-2xl bg-white p-1 shadow-[0_0_30px_rgba(168,85,247,0.18)]">
+          <div className="mx-auto flex size-16 items-center justify-center overflow-hidden rounded-2xl bg-white p-1 shadow-[0_0_30px_rgba(232,138,56,0.18)]">
 
             <img
               src="/procuremind-logo.png"

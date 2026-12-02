@@ -68,7 +68,7 @@ export function AppShell({
 
         <div className="relative flex flex-col items-center gap-4">
 
-          <div className="flex size-14 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10 text-primary shadow-[0_0_35px_rgba(168,85,247,0.20)]">
+          <div className="flex size-14 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10 text-primary shadow-[0_0_35px_rgba(232,138,56,0.20)]">
 
             <Sparkles className="size-6" />
 
@@ -104,7 +104,7 @@ export function AppShell({
 
           <div className="absolute -left-32 top-20 size-[420px] rounded-full bg-primary/[0.05] blur-[120px]" />
 
-          <div className="absolute right-0 top-[35%] size-[380px] rounded-full bg-violet-600/[0.04] blur-[130px]" />
+          <div className="absolute right-0 top-[35%] size-[380px] rounded-full bg-[#960016]/[0.04] blur-[130px]" />
 
         </div>
 
