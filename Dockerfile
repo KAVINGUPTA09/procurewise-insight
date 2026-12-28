@@ -8,7 +8,7 @@ RUN npm ci
 
 COPY . .
 
-ARG VITE_API_BASE_URL
+ARG VITE_API_BASE_URL=https://procuremind-ai-backend.onrender.com
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 
 ARG VITE_GOOGLE_CLIENT_ID

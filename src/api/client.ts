@@ -1,7 +1,8 @@
 const TOKEN_KEY = "procuremind.token";
 
 export const API_BASE_URL = (
-  (import.meta.env["VITE_API_BASE_URL"] as string | undefined) ?? "http://127.0.0.1:8001"
+  (import.meta.env["VITE_API_BASE_URL"] as string | undefined)?.trim() ||
+  "https://procuremind-ai-backend.onrender.com"
 ).replace(/\/$/, "");
 
 export class ApiError extends Error {

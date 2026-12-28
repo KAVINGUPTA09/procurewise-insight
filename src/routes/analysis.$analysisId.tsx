@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { getAnalysis } from "@/api/history";
 import { downloadReport } from "@/api/reports";
+import { ProcurementChatDrawer } from "@/components/analysis/ProcurementChatDrawer";
 import { AnalysisResultView } from "@/components/analysis/AnalysisResultView";
 import { AppShell } from "@/components/app/AppShell";
 import { ErrorState } from "@/components/app/ErrorState";
@@ -34,7 +35,7 @@ function AnalysisDetailPage() {
     <AppShell
       title={`Analysis #${analysisId}`}
       description="Vendor comparison, compliance and AI recommendation"
-      actions={<Button asChild><Link to="/intelligence/$analysisId" params={{ analysisId }}><BrainCircuit className="size-4" /> Decision Intelligence</Link></Button>}
+      actions={<div className="flex flex-wrap gap-2"><ProcurementChatDrawer key={analysisId} analysisId={analysisId} /><Button asChild><Link to="/intelligence/$analysisId" params={{ analysisId }}><BrainCircuit className="size-4" /> Decision Intelligence</Link></Button></div>}
     >
       {isError ? <ErrorState title="Couldn't load this analysis" message={error instanceof Error ? error.message : undefined} onRetry={() => void refetch()} /> : isPending ? <div className="space-y-4"><Skeleton className="h-40 rounded-xl" /><Skeleton className="h-64 rounded-xl" /><Skeleton className="h-64 rounded-xl" /></div> : <AnalysisResultView analysis={normalizeAnalysis(data)} onDownload={() => void handleDownload()} downloading={downloading} />}
     </AppShell>

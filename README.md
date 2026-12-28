@@ -624,9 +624,13 @@ Vite will display the local application URL in the terminal.
 Configure the frontend environment with values such as:
 
 ```env
-VITE_API_BASE_URL=YOUR_BACKEND_API_URL
+VITE_API_BASE_URL=https://procuremind-ai-backend.onrender.com
 VITE_GOOGLE_CLIENT_ID=YOUR_GOOGLE_CLIENT_ID
 ```
+
+Copy `.env.example` to `.env.local` for local development and override
+`VITE_API_BASE_URL` when using a different backend. The live backend is the
+default when this value is omitted.
 
 For local development, the backend may run at:
 
