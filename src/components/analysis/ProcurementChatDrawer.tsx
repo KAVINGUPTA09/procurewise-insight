@@ -287,7 +287,8 @@ function ChatMessageView({
         {payload ? (
           <>
             <MarkdownMessage text={payload.answer} />
-            {payload.usedStructuredData && (
+            {payload.usedStructuredData &&
+              !payload.answer.trim().toLowerCase().includes("no relevant information found in documents.") && (
               <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[11px] font-medium text-emerald-400">
                 <Check className="size-3" /> Live DB Scores
               </span>

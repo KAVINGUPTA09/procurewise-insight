@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Download, Eye, Trash2 } from "lucide-react";
 
 import { StatusBadge } from "@/components/app/StatusBadge";
@@ -27,6 +27,8 @@ export function HistoryTable({
   onDelete?: ((item: HistoryItem) => void) | undefined;
   downloadingId?: number | null | undefined;
 }) {
+  const navigate = useNavigate();
+
   return (
     <div className="w-full overflow-x-auto rounded-xl border bg-surface shadow-card">
       <Table>
@@ -44,18 +46,39 @@ export function HistoryTable({
         </TableHeader>
         <TableBody>
           {items.map((item) => (
-            <TableRow key={item.analysis_id}>
+            <TableRow
+              key={item.analysis_id}
+              className="cursor-pointer hover:bg-muted/40"
+              onClick={(event) => {
+                if ((event.target as HTMLElement).closest("a, button")) return;
+                void navigate({
+                  to: "/analysis/$analysisId",
+                  params: { analysisId: String(item.analysis_id) },
+                });
+              }}
+            >
               <TableCell className="num whitespace-nowrap font-medium">
                 #{item.analysis_id}
               </TableCell>
-              <TableCell className="max-w-[220px] truncate">{item.rfq_title ?? "—"}</TableCell>
+              <TableCell
+                className="max-w-[240px] whitespace-normal break-words"
+                title={item.rfq_title ?? undefined}
+              >
+                {item.rfq_title ?? "—"}
+              </TableCell>
               {compact ? null : (
-                <TableCell className="max-w-[180px] truncate text-muted-foreground">
+                <TableCell
+                  className="max-w-[200px] whitespace-normal break-words text-muted-foreground"
+                  title={item.filename ?? undefined}
+                >
                   {item.filename ?? "—"}
                 </TableCell>
               )}
-              <TableCell className="whitespace-nowrap">{item.department ?? "—"}</TableCell>
-              <TableCell className="max-w-[200px] truncate font-medium">
+              <TableCell className="max-w-[160px] whitespace-normal break-words">{item.department ?? "—"}</TableCell>
+              <TableCell
+                className="max-w-[200px] whitespace-normal break-words font-medium"
+                title={item.best_vendor ?? undefined}
+              >
                 {item.best_vendor ?? "—"}
               </TableCell>
               <TableCell className="whitespace-nowrap">
@@ -67,7 +90,10 @@ export function HistoryTable({
                     : (item.final_decision ?? "Pending")}
                 </StatusBadge>
               </TableCell>
-              <TableCell className="whitespace-nowrap text-muted-foreground">
+              <TableCell
+                className="max-w-[150px] whitespace-normal text-muted-foreground"
+                title={formatDate(item.created_at)}
+              >
                 {formatDate(item.created_at)}
               </TableCell>
               <TableCell>

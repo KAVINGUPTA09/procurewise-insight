@@ -242,6 +242,11 @@ export function AnalysisResultView({
   const topScore =
     topRanking?.final_score;
 
+  const recommendedVendor =
+    analysis.bestVendor?.trim() || "No vendor selected";
+  const hasRecommendedVendor =
+    recommendedVendor.toLowerCase() !== "unknown" &&
+    recommendedVendor !== "No vendor selected";
 
   return (
 
@@ -269,9 +274,10 @@ export function AnalysisResultView({
                 </span>
 
                 <StatusBadge
-                  label={statusLabel}
                   tone={tone}
-                />
+                >
+                  {statusLabel}
+                </StatusBadge>
 
               </div>
 
@@ -290,8 +296,8 @@ export function AnalysisResultView({
 
                   </div>
 
-                  <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
-                    {analysis.bestVendor ?? "No vendor selected"}
+                  <h1 className={`break-words text-2xl font-bold tracking-tight md:text-3xl ${hasRecommendedVendor ? "text-emerald-400" : "text-amber-300"}`}>
+                    {recommendedVendor}
                   </h1>
 
                 </div>
@@ -329,7 +335,11 @@ export function AnalysisResultView({
 
                 <div className="flex items-center gap-2 rounded-lg border bg-background/80 px-4 py-2 text-sm">
 
-                  <CheckCircle2 className="size-4 text-emerald-600" />
+                  {analysis.requiresManualReview ? (
+                    <AlertTriangle className="size-4 text-amber-300" />
+                  ) : (
+                    <CheckCircle2 className="size-4 text-emerald-400" />
+                  )}
 
                   <span className="text-muted-foreground">
                     Final Decision:
@@ -612,6 +622,12 @@ export function AnalysisResultView({
                 <ComplianceCard
                   key={index}
                   report={report}
+                  requiredWarrantyMonths={analysis.rfq.required_warranty_months}
+                  vendorWarrantyMonths={
+                    analysis.vendors.find(
+                      (vendor) => vendorName(vendor, index) === report.vendor_name,
+                    )?.warranty_months ?? analysis.vendors[index]?.warranty_months
+                  }
                 />
 
               )

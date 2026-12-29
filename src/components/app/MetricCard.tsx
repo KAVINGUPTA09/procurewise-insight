@@ -23,22 +23,26 @@ export function MetricCard({
           </p>
           <p
             className={cn(
-              "num mt-2 truncate text-2xl font-semibold",
+              "num mt-2 break-words text-2xl font-semibold leading-tight [overflow-wrap:anywhere]",
               tone === "success" && "text-success",
-              tone === "warning" && "text-warning-foreground",
+              tone === "warning" && "text-amber-300",
             )}
             title={typeof value === "string" ? value : undefined}
           >
             {value}
           </p>
-          {hint ? <p className="mt-1 truncate text-xs text-muted-foreground">{hint}</p> : null}
+          {hint ? (
+            <p className="mt-1 break-words text-xs leading-5 text-muted-foreground" title={hint}>
+              {hint}
+            </p>
+          ) : null}
         </div>
         {Icon ? (
           <span
             className={cn(
               "grid size-10 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground",
               tone === "success" && "bg-success/10 text-success",
-              tone === "warning" && "bg-warning/15 text-warning-foreground",
+              tone === "warning" && "bg-amber-400/15 text-amber-300",
             )}
           >
             <Icon className="size-5" />

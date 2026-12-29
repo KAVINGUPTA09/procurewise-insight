@@ -1,4 +1,5 @@
 const TOKEN_KEY = "procuremind.token";
+const REQUEST_TIMEOUT_MS = 90_000;
 
 export const API_BASE_URL = (
   (import.meta.env["VITE_API_BASE_URL"] as string | undefined)?.trim() ||
@@ -130,18 +131,28 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   }
 
   let response: Response;
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const abortFromCaller = () => controller.abort();
+  signal?.addEventListener("abort", abortFromCaller, { once: true });
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       method,
       headers: finalHeaders,
       body: payload ?? null,
-      signal: signal ?? null,
+      signal: controller.signal,
     });
   } catch {
+    if (controller.signal.aborted && !signal?.aborted) {
+      throw new ApiError(0, "The ProcureMind API request timed out after 90 seconds. Please try again.");
+    }
     throw new ApiError(
       0,
       `Cannot reach the ProcureMind API at ${API_BASE_URL}. Make sure the FastAPI backend is running.`,
     );
+  } finally {
+    window.clearTimeout(timeoutId);
+    signal?.removeEventListener("abort", abortFromCaller);
   }
 
   if (response.status === 401) {
@@ -167,12 +178,20 @@ export async function requestBlob(path: string): Promise<Blob> {
   }
 
   let response: Response;
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       headers: { Authorization: `Bearer ${token}` },
+      signal: controller.signal,
     });
   } catch {
+    if (controller.signal.aborted) {
+      throw new ApiError(0, "The ProcureMind API request timed out after 90 seconds. Please try again.");
+    }
     throw new ApiError(0, `Cannot reach the ProcureMind API at ${API_BASE_URL}.`);
+  } finally {
+    window.clearTimeout(timeoutId);
   }
 
   if (response.status === 401) {

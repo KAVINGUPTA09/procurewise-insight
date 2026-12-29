@@ -163,6 +163,15 @@ function DashboardPage() {
   const latest =
     items[0];
 
+  const latestBestVendor =
+    latest?.best_vendor?.trim() ?? "";
+  const latestBestVendorTone: "default" | "warning" | "success" =
+    latestBestVendor
+      ? latestBestVendor.toLowerCase() === "unknown"
+        ? "warning"
+        : "success"
+      : "default";
+
 
   const manualReviewCount =
     items.filter(
@@ -310,10 +319,7 @@ function DashboardPage() {
 
                 label="Latest Best Vendor"
 
-                value={
-                  latest?.best_vendor ??
-                  "—"
-                }
+                value={latestBestVendor || "—"}
 
                 hint={
                   latest
@@ -325,7 +331,7 @@ function DashboardPage() {
                   Trophy
                 }
 
-                tone="success"
+                tone={latestBestVendorTone}
 
               />
 

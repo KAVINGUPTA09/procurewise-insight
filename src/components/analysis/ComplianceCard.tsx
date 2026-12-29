@@ -75,8 +75,12 @@ function CheckRow({
 
 export function ComplianceCard({
   report,
+  requiredWarrantyMonths,
+  vendorWarrantyMonths,
 }: {
   report: ComplianceReport;
+  requiredWarrantyMonths?: number | undefined;
+  vendorWarrantyMonths?: number | undefined;
 }) {
 
   // -------------------------------------------------------
@@ -160,10 +164,26 @@ export function ComplianceCard({
   // WARRANTY
   // -------------------------------------------------------
 
-  const warrantyMatch =
+  const reportWarrantyMatch =
     data.warranty_match ??
-    nested["warranty_match"] ??
-    false;
+    nested["warranty_match"];
+
+  const expectedWarranty =
+    requiredWarrantyMonths ??
+    (typeof nested["required_warranty_months"] === "number"
+      ? nested["required_warranty_months"]
+      : undefined);
+
+  const actualWarranty =
+    vendorWarrantyMonths ??
+    (typeof nested["warranty_months"] === "number"
+      ? nested["warranty_months"]
+      : undefined);
+
+  const warrantyMatch =
+    typeof expectedWarranty === "number" && typeof actualWarranty === "number"
+      ? actualWarranty >= expectedWarranty
+      : Boolean(reportWarrantyMatch);
 
 
   // -------------------------------------------------------
